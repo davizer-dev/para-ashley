@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Ashley — 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --card-bg: rgba(20, 18, 24, 0.80);
+      --border: rgba(255, 224, 232, 0.14);
+      --text: #f7f0eb;
+      --text-muted: #c8bcc4;
+      --pink: #e89db0;
+      --pink-deep: #963f5b;
+      --gold: #e9cc92;
+      --lilac: #bca7dd;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fondo oscuro profundo con resplandor cálido detrás del ramo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(232, 157, 176, 0.13), rgba(233, 204, 146, 0.04) 28%, transparent 60%),
+        radial-gradient(circle at 18% 82%, rgba(188, 167, 221, 0.07), transparent 44%),
+        radial-gradient(circle at 84% 76%, rgba(150, 63, 91, 0.08), transparent 46%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 44px;
+    }
+
+    /* =====================================================
+       PANTALLA 1: RAMO DE ALTA CALIDAD (SIN PANEL DE CÓDIGO)
+       ===================================================== */
+    .intro-screen {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .intro-screen.hidden {
+      opacity: 0;
+      transform: translateY(-18px) scale(0.98);
+      pointer-events: none;
+      position: absolute;
+      visibility: hidden;
+    }
+
+    .bouquet-stage {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1.12;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #bouquet-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 26px 44px rgba(0, 0, 0, 0.52));
+    }
+
+    /* Pregunta minimalista debajo del ramo */
+    .question-box {
+      margin-top: 8px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .question-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .question-title {
+      font-family: var(--serif);
+      font-size: clamp(1.75rem, 6.4vw, 2.45rem);
+      font-weight: 500;
+      line-height: 1.22;
+      color: var(--text);
+      margin-bottom: 22px;
+      text-wrap: balance;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-yes {
+      min-width: 132px;
+      padding: 13px 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.28s ease, filter 0.22s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-yes.primary {
+      background: linear-gradient(135deg, #d87c96, #963f5b);
+      color: #fff9fb;
+      box-shadow: 0 12px 30px rgba(150, 63, 91, 0.45);
+    }
+
+    .btn-yes.secondary {
+      background: linear-gradient(135deg, #faf3ee, #eadcd5);
+      color: #241920;
+      box-shadow: 0 12px 28px rgba(247, 240, 235, 0.18);
+    }
+
+    .btn-yes:hover,
+    .btn-yes:focus-visible {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 34px rgba(232, 157, 176, 0.42);
+      filter: brightness(1.06);
+      outline: none;
+    }
+
+    .btn-yes:active {
+      transform: scale(0.97);
+    }
+
+    /* =====================================================
+       PANTALLA 2: CARTA ÍNTIMA Y GALERÍA POLAROID
+       ===================================================== */
+    .letter-screen {
+      width: 100%;
+      max-width: 820px;
+      opacity: 0;
+      transform: translateY(28px);
+      pointer-events: none;
+      position: absolute;
+      visibility: hidden;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      padding-bottom: 48px;
+    }
+
+    .letter-screen.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      position: relative;
+      visibility: visible;
+    }
+
+    .letter-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: clamp(26px, 5vw, 52px);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.58);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--pink), var(--gold), transparent);
+      opacity: 0.72;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .letter-date {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .letter-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 6.5vw, 2.85rem);
+      font-weight: 500;
+      font-style: italic;
+      color: var(--text);
+    }
+
+    .letter-body {
+      max-width: 60ch;
+      margin: 0 auto;
+      font-size: clamp(0.98rem, 2.7vw, 1.07rem);
+      line-height: 1.85;
+      color: #eee3e8;
+    }
+
+    .letter-body p {
+      margin-bottom: 18px;
+    }
+
+    .letter-body p.salutation {
+      font-family: var(--serif);
+      font-size: 1.38rem;
+      color: var(--pink);
+      margin-bottom: 14px;
+    }
+
+    .letter-body p.signature {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-top: 24px;
+      margin-bottom: 0;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 36px 0 28px;
+      color: var(--pink);
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      max-width: 130px;
+      background: linear-gradient(90deg, transparent, rgba(232, 157, 176, 0.36));
+    }
+
+    .divider::after {
+      background: linear-gradient(90deg, rgba(232, 157, 176, 0.36), transparent);
+    }
+
+    .gallery-title {
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 20px;
+    }
+
+    @media (min-width: 520px) {
+      .polaroid-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 780px) {
+      .polaroid-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+    }
+
+    .polaroid {
+      background: #f6f0e9;
+      color: #2c2126;
+      padding: 10px 10px 15px;
+      border-radius: 10px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44);
+      cursor: pointer;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .polaroid:nth-child(3n+1) { transform: rotate(-1.3deg); }
+    .polaroid:nth-child(3n+2) { transform: rotate(1.1deg); }
+    .polaroid:nth-child(3n)   { transform: rotate(-0.6deg); }
+
+    .polaroid:hover {
+      transform: translateY(-6px) rotate(0deg) scale(1.02);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.56);
+      z-index: 2;
+    }
+
+    .polaroid-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 6px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #271f26, #3d2a35);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .polaroid-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .polaroid:hover .polaroid-img-wrap img {
+      transform: scale(1.04);
+    }
+
+    .img-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #ebd0d8;
+      background: radial-gradient(circle at 50% 42%, rgba(232, 157, 176, 0.24), rgba(20, 16, 22, 0.94));
+    }
+
+    .polaroid-img-wrap.missing img {
+      display: none;
+    }
+
+    .polaroid-img-wrap.missing .img-fallback {
+      display: flex;
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 0.96rem;
+      text-align: center;
+      color: #3a2d33;
+      line-height: 1.32;
+    }
+
+    .actions-bottom {
+      margin-top: 34px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 224, 232, 0.22);
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: rgba(232, 157, 176, 0.16);
+      transform: translateY(-2px);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(7, 6, 9, 0.93);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-inner {
+      max-width: min(92vw, 540px);
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 14px;
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.12rem;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <!-- Pantalla inicial limpia y mágica -->
+    <section id="intro-screen" class="intro-screen" aria-label="Ramo de flores para Ashley">
+      <div class="bouquet-stage">
+        <canvas id="bouquet-canvas"></canvas>
+      </div>
+
+      <div id="question-box" class="question-box">
+        <p class="eyebrow">Feliz Año Nuevo &bull; 2027</p>
+        <h1 class="question-title">¿Quieres pasar el 2027 conmigo?</h1>
+        <div class="btn-row">
+          <button type="button" class="btn-yes primary">Sí</button>
+          <button type="button" class="btn-yes secondary">Sí</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Carta y galería de recuerdos -->
+    <section id="letter-screen" class="letter-screen" aria-label="Carta de Año Nuevo para Ashley">
+      <article class="letter-card">
+        <header class="letter-header">
+          <p class="letter-date">31 de diciembre &bull; 2027</p>
+          <h2 class="letter-title">Para ti, Ashley</h2>
+        </header>
+
+        <div class="letter-body">
+          <p class="salutation">Ashley,</p>
+          <p>
+            No quería que terminara el año sin decirte lo feliz que me hace tenerte en mi vida. De verdad que este año contigo estuvo lleno de cosas que me quedo guardadas: los abrazos frente al espejo, las caminatas por el cerro, los cafés con algo rico, los disfraces y hasta los días en que no hacíamos nada más que reírnos un rato.
+          </p>
+          <p>
+            Me encanta cómo eres conmigo y lo fácil que es sentirse bien cuando estoy a tu lado. Gracias por estar, por tu forma de querer y por convertir cualquier plan simple en mi parte favorita del día.
+          </p>
+          <p>
+            No sé todo lo que nos traiga el 2027, pero sí tengo claro que quiero seguir viviéndolo contigo, sumando más fotos, más salidas, más cafés y más momentos de nosotros.
+          </p>
+          <p class="signature">Feliz año nuevo, amor. Te quiero muchísimo.</p>
+        </div>
+
+        <div class="divider">&#10023; &#10084; &#10023;</div>
+        <h3 class="gallery-title">Algunas de mis fotos favoritas contigo</h3>
+
+        <div id="polaroid-grid" class="polaroid-grid"></div>
+
+        <div class="actions-bottom">
+          <button type="button" id="replay-btn" class="btn-back">Volver a ver el ramo</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Visor en grande -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Vista previa de foto">
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Cerrar">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. GALERÍA POLAROID CON LAS 9 FOTOS
+    // =====================================================
+    const PHOTOS = [
+      { src: "882.jpg",   caption: "De mis abrazos favoritos" },
+      { src: "852.jpg",   caption: "Nosotros" },
+      { src: "1116.jpg",  caption: "De la mano contigo" },
+      { src: "1117.jpg",  caption: "Nuestros planes distintos" },
+      { src: "1112.jpg",  caption: "Un café y algo rico contigo" },
+      { src: "1424.jpg",  caption: "Tú siendo tú" },
+      { src: "79158.jpg", caption: "Los mejores disfraces" },
+      { src: "81482.jpg", caption: "Al aire libre contigo" },
+      { src: "81492.jpg", caption: "Mirando el horizonte juntos" }
+    ];
+
+    const polaroidGrid = document.getElementById("polaroid-grid");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxClose = document.getElementById("lightbox-close");
+
+    function renderGallery() {
+      polaroidGrid.innerHTML = "";
+      PHOTOS.forEach((photo) => {
+        const card = document.createElement("figure");
+        card.className = "polaroid";
+        card.tabIndex = 0;
+
+        const wrap = document.createElement("div");
+        wrap.className = "polaroid-img-wrap";
+
+        const img = document.createElement("img");
+        img.src = photo.src;
+        img.alt = photo.caption;
+        img.loading = "lazy";
+
+        const fallback = document.createElement("div");
+        fallback.className = "img-fallback";
+        fallback.innerHTML = `<span style="font-size:22px;">&#10023;</span><span>${photo.src}</span>`;
+
+        img.addEventListener("error", () => wrap.classList.add("missing"));
+
+        wrap.appendChild(img);
+        wrap.appendChild(fallback);
+
+        const cap = document.createElement("figcaption");
+        cap.className = "polaroid-caption";
+        cap.textContent = photo.caption;
+
+        card.appendChild(wrap);
+        card.appendChild(cap);
+
+        const open = () => {
+          if (wrap.classList.contains("missing")) return;
+          lightboxImg.src = photo.src;
+          lightboxImg.alt = photo.caption;
+          lightboxCaption.textContent = photo.caption;
+          lightbox.classList.add("open");
+        };
+
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+
+        polaroidGrid.appendChild(card);
+      });
+    }
+
+    lightboxClose.addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.classList.remove("open");
+    });
+
+    // =====================================================
+    // 2. RAMO DE TULIPANES EN PÍXELES FINOS CON SOMBREADO 3D
+    // =====================================================
+    const bCanvas = document.getElementById("bouquet-canvas");
+    const bCtx = bCanvas.getContext("2d");
+    const questionBox = document.getElementById("question-box");
+
+    let pixels = [];
+    let stars = [];
+    let floatingPetals = [];
+    let startTime = 0;
+    let bouquetRaf = null;
+    let questionVisible = false;
+    const BUILD_MS = 3400;
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function mixColor(hexA, hexB, t) {
+      const a = parseInt(hexA.slice(1), 16);
+      const b = parseInt(hexB.slice(1), 16);
+      const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+      const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+      const r = Math.round(ar + (br - ar) * t);
+      const g = Math.round(ag + (bg - ag) * t);
+      const bl = Math.round(ab + (bb - ab) * t);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function shadeColor(hex, factor) {
+      const c = parseInt(hex.slice(1), 16);
+      const r = clamp(Math.round(((c >> 16) & 255) * factor), 0, 255);
+      const g = clamp(Math.round(((c >> 8) & 255) * factor), 0, 255);
+      const b = clamp(Math.round((c & 255) * factor), 0, 255);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    // Dibuja un pétalo/copa de tulipán con sombreado 3D en píxeles finos
+    function addTulip(cx, cy, size, angle, palette, revealBase, w) {
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const step = Math.max(2.6, size * 0.095);
+      const rx = size * 0.62;
+      const ry = size * 0.92;
+
+      for (let ly = -ry; ly <= ry; ly += step) {
+        const ny = ly / ry; // -1 arriba, +1 base
+        // Silueta de tulipán: redondeada abajo, 3 puntas suaves arriba
+        const widthFactor = ny > 0
+          ? Math.sqrt(Math.max(0, 1 - ny * ny)) * 0.98
+          : (0.86 - Math.abs(ny) * 0.24) * (1 - Math.pow(Math.max(0, -ny - 0.55) / 0.45, 2) * 0.12);
+
+        const halfW = rx * widthFactor;
+        for (let lx = -halfW; lx <= halfW; lx += step) {
+          const nx = halfW > 0 ? lx / halfW : 0;
+
+          // Pequeñas hendiduras entre pétalos en la parte superior
+          if (ny < -0.52) {
+            const notch = Math.cos(nx * Math.PI * 1.5);
+            const cutY = -0.78 - notch * 0.20;
+            if (ny < cutY) continue;
+          }
+
+          // Sombreado 3D del pétalo central y laterales
+          const petalCurve = Math.cos(nx * Math.PI * 0.85) * 0.5 + 0.5;
+          const centerRidge = Math.exp(-Math.pow((nx - 0.08) * 3.1, 2)) * 0.24;
+          const verticalGrad = (1 - (ny + 1) * 0.5);
+          const light = clamp(0.46 + petalCurve * 0.34 + verticalGrad * 0.26 + centerRidge, 0.25, 1.25);
+
+          let color;
+          if (light > 0.95) {
+            color = mixColor(palette.main, palette.highlight, clamp((light - 0.95) * 2.2, 0, 1));
+          } else if (light < 0.68) {
+            color = mixColor(palette.deep, palette.main, clamp((light - 0.25) / 0.43, 0, 1));
+          } else {
+            color = mixColor(palette.main, palette.light, clamp((light - 0.68) / 0.27, 0, 1));
+          }
+
+          // Borde especular sutil en los pétalos frontales
+          if (ny < -0.25 && Math.abs(nx) > 0.72 && Math.random() > 0.4) {
+            color = palette.highlight;
+          }
+
+          const px = cx + lx * cos - ly * sin;
+          const py = cy + lx * sin + ly * cos;
+
+          pixels.push({
+            x: px,
+            y: py,
+            w: step * (0.94 + Math.random() * 0.14),
+            h: step * (0.94 + Math.random() * 0.14),
+            color,
+            reveal: clamp(revealBase + (1 - verticalGrad) * 0.08 + Math.random() * 0.09, 0.02, 0.96),
+            phase: Math.random() * Math.PI * 2,
+            layer: 2
+          });
+        }
+      }
+    }
+
+    // Dibuja una hoja de eucalipto / follaje estilizado
+    function addLeaf(x0, y0, length, width, angle, revealBase, palette) {
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const step = 3.0;
+      for (let t = 0; t <= 1; t += step / length) {
+        const halfW = Math.sin(t * Math.PI) * width;
+        for (let lx = -halfW; lx <= halfW; lx += step) {
+          const ly = -t * length;
+          const vein = Math.exp(-Math.pow(lx / Math.max(1.5, width * 0.28), 2)) * 0.25;
+          const col = mixColor(palette[0], palette[1], clamp(t * 0.65 + vein, 0, 1));
+          pixels.push({
+            x: x0 + lx * cos - ly * sin,
+            y: y0 + lx * sin + ly * cos,
+            w: step * 1.05,
+            h: step * 1.05,
+            color: col,
+            reveal: clamp(revealBase + t * 0.12 + Math.random() * 0.06, 0.02, 0.95),
+            phase: Math.random() * Math.PI * 2,
+            layer: 1
+          });
+        }
+      }
+    }
+
+    // Pequeñas flores blancas de relleno (gypsophila)
+    function addBabyBreath(cx, cy, revealBase) {
+      const dots = [
+        [0, 0], [-4.5, -2], [4.5, -1.5], [-2, 4], [3, 3.8], [0, -5]
+      ];
+      dots.forEach(([dx, dy], i) => {
+        pixels.push({
+          x: cx + dx,
+          y: cy + dy,
+          w: i === 0 ? 4.2 : 3.2,
+          h: i === 0 ? 4.2 : 3.2,
+          color: i === 0 ? "#fff6e5" : (i % 2 === 0 ? "#f7f3f0" : "#e3dce2"),
+          reveal: clamp(revealBase + Math.random() * 0.1, 0.05, 0.96),
+          phase: Math.random() * Math.PI * 2,
+          layer: 3
+        });
+      });
+    }
+
+    function buildBouquet(w, h) {
+      pixels = [];
+      stars = [];
+      floatingPetals = [];
+
+      const cx = w * 0.5;
+      const stepPaper = Math.max(2.9, w * 0.0072);
+
+      // 1) Tallos visibles debajo del papel
+      for (let i = -5; i <= 5; i++) {
+        const bx = cx + i * (w * 0.009);
+        const topY = h * 0.72;
+        const botY = h * (0.90 + Math.abs(i) * 0.004);
+        for (let y = topY; y < botY; y += 3.2) {
+          const p = (y - topY) / (botY - topY);
+          const x = bx - i * p * 1.4;
+          pixels.push({
+            x,
+            y,
+            w: 3.1,
+            h: 3.2,
+            color: mixColor("#3e6246", "#6f9c76", 0.35 + (i % 2) * 0.25),
+            reveal: 0.04 + (1 - p) * 0.14 + Math.random() * 0.05,
+            phase: Math.random() * Math.PI * 2,
+            layer: 0
+          });
+        }
+      }
+
+      // 2) Envoltura trasera de papel kraft oscuro elegante
+      const paperBackTop = h * 0.36;
+      const paperBackBot = h * 0.78;
+      for (let y = paperBackTop; y <= paperBackBot; y += stepPaper) {
+        const p = (y - paperBackTop) / (paperBackBot - paperBackTop);
+        const halfW = (1 - p) * (w * 0.34) + p * (w * 0.075);
+        for (let x = cx - halfW; x <= cx + halfW; x += stepPaper) {
+          const nx = (x - cx) / Math.max(1, halfW);
+          const fold = Math.sin(nx * 5.2 + p * 1.8) * 0.10;
+          const shade = clamp(0.55 + fold - Math.abs(nx) * 0.18 + (1 - p) * 0.12, 0.28, 0.95);
+          const col = mixColor("#2f262c", "#74626a", shade);
+          pixels.push({
+            x,
+            y,
+            w: stepPaper * 1.04,
+            h: stepPaper * 1.04,
+            color: col,
+            reveal: 0.06 + (1 - p) * 0.22 + Math.random() * 0.06,
+            phase: Math.random() * Math.PI * 2,
+            layer: 0
+          });
+        }
+      }
+
+      // 3) Follaje de eucalipto y hojas largas
+      const leafPals = [
+        ["#33543c", "#6c9e74"],
+        ["#2c4a39", "#5c8c6f"],
+        ["#3f6345", "#86b58b"]
+      ];
+      const leaves = [
+        [cx - w * 0.12, h * 0.48, w * 0.27, w * 0.036, -0.78],
+        [cx + w * 0.12, h * 0.48, w * 0.27, w * 0.036,  0.76],
+        [cx - w * 0.08, h * 0.44, w * 0.24, w * 0.032, -0.45],
+        [cx + w * 0.09, h * 0.45, w * 0.24, w * 0.032,  0.48],
+        [cx - w * 0.16, h * 0.50, w * 0.22, w * 0.028, -1.02],
+        [cx + w * 0.16, h * 0.51, w * 0.22, w * 0.028,  1.00],
+        [cx, h * 0.40, w * 0.22, w * 0.030, -0.06]
+      ];
+      leaves.forEach((l, i) => addLeaf(l[0], l[1], l[2], l[3], l[4], 0.16 + i * 0.025, leafPals[i % leafPals.length]));
+
+      // 4) 17 Tulipanes con degradados suaves y sombreado 3D
+      const palettes = {
+        rose:     { deep: "#8f3c58", main: "#df849f", light: "#f2b7c8", highlight: "#ffe7ee" },
+        blush:    { deep: "#a35d71", main: "#e8a8b8", light: "#f7d4de", highlight: "#fff5f8" },
+        gold:     { deep: "#9e752c", main: "#e4be6a", light: "#f5dc9b", highlight: "#fff6db" },
+        lilac:    { deep: "#5d477d", main: "#a98fd1", light: "#d1c1eb", highlight: "#f2ecff" },
+        coral:    { deep: "#9e493c", main: "#e58970", light: "#f7bfa9", highlight: "#ffece4" },
+        cream:    { deep: "#9e8d80", main: "#e2d4c8", light: "#f4ebe3", highlight: "#fffbf7" },
+        wine:     { deep: "#5f2338", main: "#a84c6b", light: "#d989a3", highlight: "#fbdbe6" }
+      };
+
+      const tulips = [
+        // Capa trasera / superior
+        [-0.02, 0.18, 0.095,  0.02, palettes.blush, 0.26],
+        [-0.14, 0.22, 0.090, -0.32, palettes.gold,  0.29],
+        [ 0.12, 0.21, 0.092,  0.28, palettes.lilac, 0.31],
+        [-0.24, 0.30, 0.088, -0.52, palettes.rose,  0.34],
+        [ 0.23, 0.29, 0.089,  0.48, palettes.coral, 0.36],
+        // Capa media
+        [-0.09, 0.29, 0.096, -0.16, palettes.wine,  0.39],
+        [ 0.06, 0.29, 0.095,  0.14, palettes.cream, 0.41],
+        [-0.20, 0.40, 0.092, -0.40, palettes.lilac, 0.44],
+        [-0.05, 0.39, 0.100, -0.06, palettes.rose,  0.46],
+        [ 0.12, 0.38, 0.096,  0.24, palettes.gold,  0.48],
+        [ 0.26, 0.39, 0.088,  0.54, palettes.blush, 0.50],
+        // Capa frontal (más cercana)
+        [-0.25, 0.49, 0.084, -0.48, palettes.cream, 0.53],
+        [-0.12, 0.48, 0.098, -0.22, palettes.coral, 0.55],
+        [ 0.02, 0.49, 0.104,  0.04, palettes.blush, 0.57],
+        [ 0.17, 0.48, 0.094,  0.32, palettes.wine,  0.59],
+        [-0.05, 0.56, 0.086, -0.12, palettes.gold,  0.61],
+        [ 0.10, 0.56, 0.088,  0.18, palettes.lilac, 0.63]
+      ];
+
+      tulips.forEach((t) => {
+        addTulip(cx + t[0] * w, h * t[1], w * t[2], t[3], t[4], t[5], w);
+      });
+
+      // 5) Florecitas blancas de relleno (gypsophila)
+      const breaths = [
+        [-0.20, 0.35], [-0.14, 0.44], [0.0, 0.25], [0.16, 0.33],
+        [0.21, 0.45], [-0.28, 0.43], [0.08, 0.44], [-0.07, 0.52],
+        [0.27, 0.34], [-0.02, 0.34], [0.14, 0.54], [-0.19, 0.54]
+      ];
+      breaths.forEach((b, i) => addBabyBreath(cx + b[0] * w, h * b[1], 0.56 + i * 0.018));
+
+      // 6) Solapas frontales del papel que abrazan el ramo
+      const frontTop = h * 0.54;
+      const frontBot = h * 0.80;
+      for (let y = frontTop; y <= frontBot; y += stepPaper) {
+        const p = (y - frontTop) / (frontBot - frontTop);
+        const halfW = (1 - p) * (w * 0.24) + p * (w * 0.068);
+        for (let x = cx - halfW; x <= cx + halfW; x += stepPaper) {
+          const nx = (x - cx) / Math.max(1, halfW);
+          // Escote en V suave arriba para dejar ver los tulipanes
+          if (p < 0.26 && Math.abs(nx) < (1 - p / 0.26) * 0.58) continue;
+          const sheen = Math.cos(nx * 2.2) * 0.14 + (nx < 0 ? 0.06 : -0.04);
+          const col = mixColor("#5b4a52", "#9f8a92", clamp(0.45 + sheen + (1 - p) * 0.15, 0.15, 0.96));
+          pixels.push({
+            x,
+            y,
+            w: stepPaper * 1.05,
+            h: stepPaper * 1.05,
+            color: col,
+            reveal: 0.40 + p * 0.16 + Math.random() * 0.06,
+            phase: Math.random() * Math.PI * 2,
+            layer: 4
+          });
+        }
+      }
+
+      // 7) Lazo de seda rosado + sello de cera dorado/vino
+      const bowY = h * 0.725;
+      const ribbonStep = 2.8;
+      // Lazos izquierdo y derecho
+      [-1, 1].forEach((dir) => {
+        for (let t = 0; t < 1; t += 0.03) {
+          for (let r = -1; r <= 1; r += 0.22) {
+            const x = cx + dir * (t * w * 0.095);
+            const spread = Math.sin(t * Math.PI) * (w * 0.028);
+            const y = bowY + r * spread + Math.sin(t * 2.5) * 4;
+            const col = mixColor("#a84d69", "#f2b8c8", 0.45 + (1 - Math.abs(r)) * 0.45);
+            pixels.push({
+              x, y, w: ribbonStep, h: ribbonStep, color: col,
+              reveal: 0.64 + t * 0.08, phase: Math.random() * Math.PI * 2, layer: 5
+            });
+          }
+        }
+        // Cintas colgantes
+        for (let s = 0; s < 1; s += 0.04) {
+          const x = cx + dir * (w * 0.018 + s * w * 0.048 + Math.sin(s * 5) * 4);
+          const y = bowY + s * h * 0.12;
+          for (let wOff = -4; wOff <= 4; wOff += 2.6) {
+            pixels.push({
+              x: x + wOff, y, w: 2.9, h: 2.9,
+              color: mixColor("#963f5b", "#e89db0", 0.4 + (1 - s) * 0.35),
+              reveal: 0.68 + s * 0.08, phase: Math.random() * Math.PI * 2, layer: 5
+            });
+          }
+        }
+      });
+
+      // Sello de cera central
+      const sealR = w * 0.028;
+      for (let sy = -sealR; sy <= sealR; sy += 2.4) {
+        for (let sx = -sealR; sx <= sealR; sx += 2.4) {
+          const d = Math.hypot(sx, sy);
+          if (d > sealR) continue;
+          const rim = d > sealR * 0.72;
+          const col = rim ? "#f2d699" : (d < sealR * 0.35 ? "#fff1cc" : "#c79e52");
+          pixels.push({
+            x: cx + sx, y: bowY + sy, w: 2.7, h: 2.7, color: col,
+            reveal: 0.72 + Math.random() * 0.06, phase: Math.random() * Math.PI * 2, layer: 6
+          });
+        }
+      }
+
+      // 8) Destellos de luz suaves alrededor del ramo
+      for (let i = 0; i < 24; i++) {
+        stars.push({
+          x: w * (0.14 + Math.random() * 0.72),
+          y: h * (0.10 + Math.random() * 0.62),
+          size: 4 + Math.random() * 7,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.0022 + Math.random() * 0.0025
+        });
+      }
+
+      // 9) Pétalos flotando suavemente
+      const petalCols = ["#e89db0", "#f5d0da", "#d1c1eb", "#f5dc9b"];
+      for (let i = 0; i < 10; i++) {
+        floatingPetals.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: 0.16 + Math.random() * 0.22,
+          vy: 0.24 + Math.random() * 0.32,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.015,
+          size: 3.5 + Math.random() * 3,
+          color: petalCols[i % petalCols.length]
+        });
+      }
+
+      pixels.sort((a, b) => a.layer - b.layer);
+    }
+
+    function resizeBouquet() {
+      const rect = bCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      bCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildBouquet(rect.width, rect.height);
+    }
+
+    function drawSparkleStar(ctx, x, y, r, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "#fff8ee";
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateBouquet(now) {
+      if (!startTime) startTime = now;
+      const elapsed = now - startTime;
+      const progress = clamp(elapsed / BUILD_MS, 0, 1);
+      const rect = bCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      bCtx.clearRect(0, 0, w, h);
+
+      // Respiración sutil una vez florecido
+      const breathe = progress >= 1 ? Math.sin(now * 0.0014) * 2.4 : 0;
+      bCtx.save();
+      bCtx.translate(0, breathe);
+
+      for (let i = 0; i < pixels.length; i++) {
+        const p = pixels[i];
+        if (progress < p.reveal) continue;
+        const local = clamp((progress - p.reveal) / 0.14, 0, 1);
+        const twinkle = progress >= 0.95 ? 0.93 + 0.07 * Math.sin(now * 0.003 + p.phase) : 1;
+        bCtx.globalAlpha = local * twinkle;
+        bCtx.fillStyle = p.color;
+        bCtx.fillRect(p.x - p.w * 0.5, p.y - p.h * 0.5, p.w, p.h);
+      }
+
+      // Estrellitas titilando
+      if (progress > 0.35) {
+        const starGate = clamp((progress - 0.35) / 0.5, 0, 1);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const a = Math.max(0, Math.sin(now * s.speed + s.phase)) * 0.85 * starGate;
+          if (a > 0.06) drawSparkleStar(bCtx, s.x, s.y, s.size, a);
+        }
+      }
+      bCtx.restore();
+
+      // Pétalos flotando suavemente
+      if (progress > 0.45) {
+        for (const fp of floatingPetals) {
+          fp.x += fp.vx + Math.sin(now * 0.001 + fp.rot) * 0.15;
+          fp.y += fp.vy;
+          fp.rot += fp.vr;
+          if (fp.y > h + 16) { fp.y = -12; fp.x = Math.random() * w; }
+          if (fp.x > w + 16) fp.x = -12;
+          bCtx.save();
+          bCtx.translate(fp.x, fp.y);
+          bCtx.rotate(fp.rot);
+          bCtx.globalAlpha = 0.55;
+          bCtx.fillStyle = fp.color;
+          bCtx.beginPath();
+          bCtx.ellipse(0, 0, fp.size, fp.size * 0.52, 0, 0, Math.PI * 2);
+          bCtx.fill();
+          bCtx.restore();
+        }
+      }
+
+      if (progress >= 0.88 && !questionVisible) {
+        questionVisible = true;
+        questionBox.classList.add("visible");
+      }
+
+      bouquetRaf = requestAnimationFrame(animateBouquet);
+    }
+
+    function startBouquet() {
+      questionVisible = false;
+      questionBox.classList.remove("visible");
+      startTime = 0;
+      if (bouquetRaf) cancelAnimationFrame(bouquetRaf);
+      resizeBouquet();
+      bouquetRaf = requestAnimationFrame(animateBouquet);
+    }
+
+    // =====================================================
+    // 3. LLUVIA DE PÉTALOS Y DESTELLOS AL TOCAR "SÍ"
+    // =====================================================
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let fxItems = [];
+    let fxRaf = null;
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+
+    function burstCelebration() {
+      resizeFx();
+      const colors = ["#e89db0", "#f7d4de", "#e9cc92", "#d1c1eb", "#fff8ee"];
+      for (let i = 0; i < 80; i++) {
+        fxItems.push({
+          x: Math.random() * fxCanvas.width,
+          y: -20 - Math.random() * 180,
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: 1.5 + Math.random() * 2.4,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.06,
+          size: 4 + Math.random() * 4.5,
+          color: colors[i % colors.length],
+          alpha: 0.95,
+          fade: 0.0032 + Math.random() * 0.0035,
+          kind: i % 3 === 0 ? "star" : "petal"
+        });
+      }
+      if (!fxRaf) tickFx();
+    }
+
+    function tickFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      fxItems = fxItems.filter((it) => it.alpha > 0.02 && it.y < fxCanvas.height + 40);
+      for (const it of fxItems) {
+        it.x += it.vx;
+        it.y += it.vy;
+        it.rot += it.vr;
+        it.alpha -= it.fade;
+        if (it.kind === "star") {
+          drawSparkleStar(fxCtx, it.x, it.y, it.size * 1.4, Math.max(0, it.alpha));
+        } else {
+          fxCtx.save();
+          fxCtx.translate(it.x, it.y);
+          fxCtx.rotate(it.rot);
+          fxCtx.globalAlpha = Math.max(0, it.alpha);
+          fxCtx.fillStyle = it.color;
+          fxCtx.beginPath();
+          fxCtx.ellipse(0, 0, it.size, it.size * 0.54, 0, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+      }
+      if (fxItems.length > 0) {
+        fxRaf = requestAnimationFrame(tickFx);
+      } else {
+        fxRaf = null;
+      }
+    }
+
+    // =====================================================
+    // 4. TRANSICIONES
+    // =====================================================
+    const introScreen = document.getElementById("intro-screen");
+    const letterScreen = document.getElementById("letter-screen");
+    const replayBtn = document.getElementById("replay-btn");
+
+    document.querySelectorAll(".btn-yes").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        burstCelebration();
+        introScreen.classList.add("hidden");
+        letterScreen.classList.add("visible");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    replayBtn.addEventListener("click", () => {
+      letterScreen.classList.remove("visible");
+      introScreen.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      startBouquet();
+    });
+
+    window.addEventListener("resize", () => {
+      resizeFx();
+      if (!introScreen.classList.contains("hidden")) {
+        resizeBouquet();
+      }
+    });
+
+    window.onload = function () {
+      renderGallery();
+      resizeFx();
+      startBouquet();
+    };
+  </script>
+</body>
+</html>
